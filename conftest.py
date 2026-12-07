@@ -18,6 +18,7 @@ import pytest
 from playwright.sync_api import APIRequestContext, Playwright, expect
 
 from pages.base_page import BasePage
+from pages.login_page import LoginPage
 
 def _load_dotenv(path: Path = Path(__file__).with_name(".env")) -> None:
     """Read KEY=VALUE lines from .env. Variables already set in the shell win."""
@@ -152,6 +153,16 @@ def auth_headers(auth_token: str) -> dict:
     return {"Authorization": f"Bearer {auth_token}"}
 
 
+@pytest.fixture
+def new_cart(api, cart_api_available, auth_headers):
+    """Create an isolated cart with the group's test account."""
+    if not cart_api_available:
+        pytest.skip("This Toolshop environment has no /carts API")
+    response = api.post("/carts", headers=auth_headers)
+    assert response.status == 201, response.text()
+    return response.json()["id"]
+
+
 def _install_token(page, base_url: str, storage: str, token: str) -> None:
     url = urlsplit(base_url)
     origin = f"{url.scheme}://{url.netloc}"
@@ -174,10 +185,7 @@ def auth_state(browser, base_url: str, test_user: dict, tmp_path_factory, auth_s
     context = browser.new_context(base_url=base_url)
     try:
         page = context.new_page()
-        page.goto(BasePage.route_prefix + "/auth/login")
-        page.get_by_test_id("email").fill(test_user["email"])
-        page.get_by_test_id("password").fill(test_user["password"])
-        page.get_by_test_id("login-submit").click()
+        LoginPage(page).open().login(test_user["email"], test_user["password"])
         expect(page).to_have_url(re.compile(r"/account$"))
         context.storage_state(path=str(path))
         session_token = None

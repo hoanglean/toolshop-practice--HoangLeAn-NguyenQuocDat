@@ -105,19 +105,10 @@ def test_b2_5b_register_response_does_not_expose_password(api):
     assert "password" not in body, f"the response returns the password field: {body.get('password')!r}"
 
 
-# ---------------------------------------------------------------- B2.6 your own fixture
-@pytest.fixture
-def new_cart(api, cart_api_available):
-    if not cart_api_available:
-        pytest.skip("This Toolshop environment has no /carts API")
-    response = api.post("/carts")
-    assert response.status == 201, response.text()
-    return response.json()["id"]
-
-
-def test_b2_6_cart_add_product_quantity_two_is_stored(api, new_cart):
+# ---------------------------------------------------------------- B2.6
+def test_b2_6_cart_add_product_quantity_two_is_stored(api, new_cart, auth_headers):
     """Goal: cart API stores the quantity.
-    Precondition: a new cart (your fixture) and the first product of GET /products.
+    Precondition: an authenticated test account with a new cart and a product from GET /products.
     Expected: GET /carts/{id} has exactly 1 item, quantity 2, same product_id."""
     response = api.get("/products", params={"page": 1})
     assert response.status == 200, response.text()
@@ -126,9 +117,9 @@ def test_b2_6_cart_add_product_quantity_two_is_stored(api, new_cart):
     product_id = products[0]["id"]
 
     cart_path = f"/carts/{new_cart}"
-    response = api.post(cart_path, data={"product_id": product_id, "quantity": 2})
+    response = api.post(cart_path, headers=auth_headers, data={"product_id": product_id, "quantity": 2})
     assert response.ok, response.text()
-    response = api.get(cart_path)
+    response = api.get(cart_path, headers=auth_headers)
     assert response.status == 200, response.text()
     items = response.json()["cart_items"]
     assert len(items) == 1, items

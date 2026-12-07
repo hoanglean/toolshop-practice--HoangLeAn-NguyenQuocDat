@@ -4,7 +4,7 @@ Feature: Shopping cart
   So that I can check the correct cost before checkout
 
   Background:
-    Given I am on the home page
+    Given I am signed in on the home page
 
   Scenario Outline: Cart prices reflect the selected product and quantity
     When I open the product "<product>"

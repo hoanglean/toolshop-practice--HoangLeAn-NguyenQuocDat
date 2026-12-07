@@ -1,5 +1,7 @@
 """UI regression scenarios covering catalogue, filters, product, cart, auth, contact, and navigation."""
 import re
+from email import policy
+from email.parser import BytesParser
 
 import pytest
 from playwright.sync_api import expect
@@ -43,11 +45,11 @@ def test_product_details_show_the_selected_item(page):
     assert product.price() > 0
 
 
-def test_cart_total_matches_the_selected_product_and_quantity(page):
+def test_cart_total_matches_the_selected_product_and_quantity(logged_in_page):
     """Goal: cart displays the correct totals.
     Precondition: a fresh cart and Combination Pliers in the catalogue.
     Expected: the correct product and quantity, with total equal to unit price times two."""
-    product = HomePage(page).open().open_product("Combination Pliers")
+    product = HomePage(logged_in_page).open().open_product("Combination Pliers")
     unit_price = product.price()
     product.add_to_cart(quantity=2)
     expect(product.cart_quantity).to_have_text("2")
@@ -140,6 +142,53 @@ def test_contact_attachment_with_content_is_rejected(page, tmp_path):
         .submit()
     )
     expect(contact.errors).to_have_text(["File should be empty."])
+
+
+def test_contact_accepts_zero_byte_attachment_with_mocked_api(page, api_url, tmp_path):
+    """Goal: send a zero-byte text attachment and show confirmation.
+    Precondition: a valid contact form, an empty text file and a mocked messages API.
+    Expected: one empty file reaches the upload request and the confirmation appears."""
+    attachment = tmp_path / "empty-note.txt"
+    attachment.touch()
+    requests = []
+    message_url = f"{api_url}/messages"
+    upload_url = f"{message_url}/1/attach-file"
+
+    def mock_message_api(route):
+        request = route.request
+        if request.method != "POST":
+            route.fallback()
+            return
+        requests.append(request)
+        route.fulfill(status=201, json={"id": 1})
+
+    # Intercept both writes so this test never creates a message on the shared site.
+    page.route(re.compile(r"/messages(?:/[^/?]+/attach-file)?(?:\?.*)?$"), mock_message_api)
+    contact = ContactPage(page).open().fill_form(
+        first="QA",
+        last="Bot",
+        email="qa@example.com",
+        subject="customer-service",
+        message="This message exists only for the isolated attachment test in the browser.",
+    )
+    # Use keyboard selection so the legacy form registers the actual change.
+    contact.subject.press("End")
+    contact.subject.press("Home")
+    expect(contact.subject).to_have_value("customer-service")
+    contact.attach(attachment).submit()
+
+    expect(contact.success).to_contain_text("Thanks for your message!")
+    assert [request.url for request in requests] == [message_url, upload_url]
+    upload = requests[-1]
+    content_type = upload.headers["content-type"].encode("ascii")
+    form = BytesParser(policy=policy.default).parsebytes(
+        b"Content-Type: " + content_type + b"\r\n\r\n" + upload.post_data_buffer
+    )
+    fields = [
+        (part.get_param("name", header="content-disposition"), part.get_filename(), part.get_payload(decode=True))
+        for part in form.iter_parts()
+    ]
+    assert fields == [("file", attachment.name, b"")]
 
 
 def test_footer_github_link_opens_repository_in_new_tab(page):
