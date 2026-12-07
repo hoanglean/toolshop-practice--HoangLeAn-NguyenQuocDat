@@ -56,7 +56,7 @@ Chạy trong PowerShell tại thư mục gốc repo:
 
 ```powershell
 # B1.0: 11 kết quả, gồm 2 dòng chú thích và 9 dòng code.
-(Select-String -Path tests\buoi1\test_b1_spaghetti.py -Pattern 'product-name').Count
+(Select-String -Path examples\b1_spaghetti.py -Pattern 'product-name').Count
 
 # B1.8: 2 dòng trong pages, không có trong test POM hay smoke.
 Select-String -Path pages\*.py,tests\buoi1\test_b1_pom.py,tests\ui\test_smoke.py -Pattern 'product-name'
@@ -67,7 +67,7 @@ Select-String -Path pages\*.py -Pattern 'expect\(|assert '
 Get-ChildItem tests,pages -Recurse -Filter *.py | Select-String -Pattern 'sleep|wait_for_timeout'
 ```
 
-Không sửa file test mẫu `test_b1_spaghetti.py`. Ngoại lệ locator trong file mẫu dùng để so sánh với POM; khi quét locator, chọn file POM và smoke như trên.
+File mẫu `examples/b1_spaghetti.py` lưu cách viết trước khi chuyển sang POM. Pytest không thu thập ví dụ này trong bộ test mặc định.
 
 ## Cách nộp và nghiệm thu ngày 11/11
 

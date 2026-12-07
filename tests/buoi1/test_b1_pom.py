@@ -45,11 +45,11 @@ def test_b1_2_search_unknown_keyword_shows_no_results_message(page):
 
 
 # ---------------------------------------------------------------- B1.3
-def test_b1_3_product_add_quantity_three_updates_cart_badge(page):
+def test_b1_3_product_add_quantity_three_updates_cart_badge(logged_in_page):
     """Goal: add-to-cart uses the chosen quantity.
     Precondition: product 'Claw Hammer' exists.
     Expected: toast 'Product added to shopping cart' and the cart badge shows 3."""
-    product = HomePage(page).open().open_product("Claw Hammer")
+    product = HomePage(logged_in_page).open().open_product("Claw Hammer")
     expect(product.name).to_have_text("Claw Hammer")
     product.add_to_cart(quantity=3)
     expect(product.toast).to_contain_text("Product added to shopping cart")
@@ -57,11 +57,11 @@ def test_b1_3_product_add_quantity_three_updates_cart_badge(page):
 
 
 # ---------------------------------------------------------------- B1.4
-def test_b1_4_cart_line_price_equals_unit_price_times_quantity(page):
+def test_b1_4_cart_line_price_equals_unit_price_times_quantity(logged_in_page):
     """Goal: cart arithmetic.
     Precondition: empty cart (a new context per test gives you one).
     Expected: line price = unit price x 2 and total = sum of the lines."""
-    product = HomePage(page).open().open_product("Combination Pliers")
+    product = HomePage(logged_in_page).open().open_product("Combination Pliers")
     expect(product.name).to_have_text("Combination Pliers")
     unit_price = product.price()
     product.add_to_cart(quantity=2)
@@ -98,17 +98,17 @@ def test_b1_5_login_empty_form_shows_required_errors(page):
 
 
 # ---------------------------------------------------------------- B1.6
-def test_b1_6_cart_continue_shopping_returns_to_home(page):
+def test_b1_6_cart_continue_shopping_returns_to_home(logged_in_page):
     """Goal: page objects chain: each action returns the next page object.
     Precondition: none.
     Expected: the cart contains Claw Hammer, then Continue Shopping shows the product grid."""
-    product = HomePage(page).open().open_product("Claw Hammer").add_to_cart()
+    product = HomePage(logged_in_page).open().open_product("Claw Hammer").add_to_cart()
     expect(product.cart_quantity).to_have_text("1")
     cart = product.go_to_cart()
     expect(cart.product_titles).to_have_text(["Claw Hammer"])
     home = cart.continue_shopping()
     expect(home.product_names.first).to_be_visible()
-    expect(page).to_have_url(re.compile(r"/#?/?$"))
+    expect(logged_in_page).to_have_url(re.compile(r"/#?/?$"))
 
 
 # ---------------------------------------------------------------- B1.7 (challenge)

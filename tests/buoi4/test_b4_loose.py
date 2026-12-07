@@ -9,17 +9,21 @@ from pages.login_page import LoginPage
 
 @pytest.mark.regression
 @pytest.mark.ui
-def test_b4_a_add_to_cart_shows_a_toast(page):
-    """Goal: user gets feedback after add-to-cart. Precondition: none. Expected: a toast appears."""
-    product = HomePage(page).open().open_product("Combination Pliers").add_to_cart()
+def test_b4_a_add_to_cart_shows_a_toast(logged_in_page):
+    """Goal: verify add-to-cart feedback.
+    Precondition: the group's test user is signed in with a fresh cart.
+    Expected: the success toast confirms the product was added."""
+    product = HomePage(logged_in_page).open().open_product("Combination Pliers").add_to_cart()
     expect(product.toast.first).to_have_text("Product added to shopping cart.")
 
 
 @pytest.mark.regression
 @pytest.mark.ui
-def test_b4_b_cart_has_a_total(page):
-    """Goal: cart shows prices. Precondition: one product, quantity 2. Expected: a positive total."""
-    product = HomePage(page).open().open_product("Combination Pliers")
+def test_b4_b_cart_has_a_total(logged_in_page):
+    """Goal: verify the line price and cart total.
+    Precondition: the group's test user starts with a fresh cart.
+    Expected: both prices equal the product's unit price times two."""
+    product = HomePage(logged_in_page).open().open_product("Combination Pliers")
     unit_price = product.price()
     cart = product.add_to_cart(quantity=2).go_to_cart()
     expect(cart.product_titles.first).to_have_text("Combination Pliers")

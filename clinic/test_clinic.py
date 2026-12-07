@@ -1,5 +1,4 @@
 """Flaky clinic (buoi 4, exercise B4.1). Five sick tests. Diagnose, then cure."""
-import pytest
 from playwright.sync_api import expect
 
 from conftest import new_email, register_user, strong_password
@@ -28,22 +27,15 @@ def test_patient2_sort_price_desc(page):
 
 
 # Patient 3 - "green in the full run, red when I run it alone or in CI"
-@pytest.fixture
-def clinic_cart_id(api):
-    response = api.post("/carts")
-    assert response.status == 201, response.text()
-    return response.json()["id"]
+def test_patient3_a_create_cart(new_cart):
+    assert new_cart
 
 
-def test_patient3_a_create_cart(api):
-    response = api.post("/carts")
-    assert response.ok
-    assert response.json()["id"]
-
-
-def test_patient3_b_add_product_to_the_same_cart(api, clinic_cart_id):
+def test_patient3_b_add_product_to_the_same_cart(api, new_cart, auth_headers):
     product = api.get("/products", params={"page": 1}).json()["data"][0]
-    response = api.post(f"/carts/{clinic_cart_id}", data={"product_id": product["id"], "quantity": 1})
+    response = api.post(
+        f"/carts/{new_cart}", headers=auth_headers, data={"product_id": product["id"], "quantity": 1}
+    )
     assert response.ok, response.text()
 
 

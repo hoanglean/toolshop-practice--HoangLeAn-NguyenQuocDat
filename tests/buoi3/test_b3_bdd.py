@@ -23,6 +23,11 @@ def home(page):
     return home
 
 
+@given("I am signed in on the home page", target_fixture="home")
+def signed_in_home(logged_in_page):
+    return home(logged_in_page)
+
+
 @when(parsers.parse('I search for "{keyword}"'))
 def search(home, keyword):
     home.search(keyword)

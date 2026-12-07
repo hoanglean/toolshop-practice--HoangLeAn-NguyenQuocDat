@@ -11,7 +11,7 @@ Sau bài này, em làm được:
 
 ## 1. Vấn đề: locator nằm rải trong test
 
-Đây là một test viết "thô", lấy từ `tests/buoi1/test_b1_spaghetti.py`:
+Đây là một test viết "thô", lấy từ `examples/b1_spaghetti.py`:
 
 ```python
 def test_spaghetti_add_two_hammers(page):

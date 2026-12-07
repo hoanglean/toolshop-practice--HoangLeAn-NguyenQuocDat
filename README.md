@@ -1,13 +1,14 @@
 # Đồ án cuối kỳ — Bộ kiểm thử tự động Toolshop (Playwright + Pytest)
 
-![CI](https://github.com/hoanglean/toolshop-practice/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/hoanglean/toolshop-practice--HoangLeAn-NguyenQuocDat/actions/workflows/ci.yml/badge.svg)
 
 Bộ kiểm thử tự động cho website thương mại điện tử **Toolshop** sử dụng **Playwright + Pytest (Python)**, tổ chức theo **Page Object Model (POM)**, tích hợp kiểm thử UI, API (`APIRequestContext`), Route/Mocking, BDD (`pytest-bdd`), chạy CI/CD đa trình duyệt trên **GitHub Actions** và kiểm thử hồi quy phát hiện lỗi thật trên môi trường **BUGGY**.
 
-- **Repository công khai:** https://github.com/hoanglean/toolshop-practice
+- **Repository công khai:** https://github.com/hoanglean/toolshop-practice--HoangLeAn-NguyenQuocDat
 - **Môi trường kiểm thử (PROD):** https://practicesoftwaretesting.com (API: `https://api.practicesoftwaretesting.com`)
 - **Môi trường kiểm chứng lỗi (BUGGY):** https://with-bugs.practicesoftwaretesting.com (API: `https://api-with-bugs.practicesoftwaretesting.com`)
 - **Báo cáo lỗi BUGGY:** [docs/BUG_REPORT.md](docs/BUG_REPORT.md) *(6 lỗi thật đã xác minh trên PROD/BUGGY + phân loại khác biệt môi trường)*
+- **Hồ sơ kiểm chứng bản nộp:** [docs/FINAL_VERIFICATION.md](docs/FINAL_VERIFICATION.md)
 
 ---
 
@@ -38,10 +39,9 @@ toolshop-practice/
 ├── tests/
 │   ├── ui/
 │   │   ├── test_smoke.py             # 4 test UI smoke (cùng test API /status -> 5 test -m smoke)
-│   │   └── test_regression.py        # 12 ca UI regression phủ đủ 6 nhóm + slider/upload/new tab
+│   │   └── test_regression.py        # UI regression, gồm slider, đính kèm tệp và mở tab mới
 │   ├── buoi1/
-│   │   ├── test_b1_pom.py            # 9 ca UI POM (search, product, cart, login, sort)
-│   │   └── test_b1_spaghetti.py      # File mẫu đối chiếu ban đầu của bài thực hành (giữ nguyên)
+│   │   └── test_b1_pom.py            # 9 ca UI POM (search, product, cart, login, sort)
 │   ├── buoi2/
 │   │   ├── test_b2_api.py            # 13 ca Toolshop REST API (APIRequestContext + JSON data-driven)
 │   │   ├── test_b2_github_api.py     # 4 ca GitHub REST API (APIRequestContext)
@@ -56,11 +56,14 @@ toolshop-practice/
 │   └── search_keywords.json          # Dữ liệu JSON cho test data-driven API tìm kiếm
 ├── docs/
 │   ├── BUG_REPORT.md                 # Báo cáo 6 lỗi thật trên BUGGY + phân loại khác biệt môi trường
+│   ├── FINAL_VERIFICATION.md         # Hồ sơ kiểm chứng bản nộp và liên kết CI
 │   ├── screenshots/                  # Ảnh minh chứng BUG-002..BUG-006 (BUG-006 chứa cả toast BUG-001)
 │   ├── evidence/                     # Ảnh kết quả CI và Trace Viewer
 │   └── sprint-1.md                   # Ghi chú nghiệm thu Sprint 1
 ├── clinic/
 │   └── test_clinic.py                # 5 ca flaky clinic đã được chẩn đoán và sửa
+├── examples/
+│   └── b1_spaghetti.py              # Ví dụ trước khi dùng POM, nằm ngoài suite
 ├── toolshop/                         # Docker Compose dựng Toolshop cục bộ trong GitHub Actions
 ├── tools/doctor.py                   # Công cụ kiểm tra môi trường máy cá nhân
 ├── conftest.py                       # Fixture session/function, auth_state, đăng ký tài khoản riêng
@@ -110,7 +113,7 @@ python tools/doctor.py
 ### 3.2. Các lệnh chạy kiểm thử thường dùng
 
 ```powershell
-# Chạy toàn bộ bộ kiểm thử trên PROD (67 test cases)
+# Chạy toàn bộ bộ kiểm thử trên PROD (64 test cases)
 pytest -v
 
 # Chạy song song trên máy cá nhân bằng pytest-xdist (không dùng -n auto để tránh quá tải site công khai)
@@ -163,7 +166,9 @@ Mở terminal mới (hoặc xóa 4 biến môi trường trên) để quay về 
 
 ## 4. Bảng Test Case tổng hợp
 
-Tổng cộng **67 test cases** được `pytest` thu thập (trong đó các nhóm UI, API, Route/Mocking, BDD và Regression BUGGY được liệt kê dưới đây).
+Tổng cộng **64 test cases** được `pytest` thu thập. Một số dòng dưới đây gộp nhiều bộ dữ liệu. Ví dụ `examples/b1_spaghetti.py` được giữ để minh họa bài học bên ngoài bộ test chạy CI.
+
+Các ca thêm vào giỏ trên UI và BDD dùng `logged_in_page`. Fixture tạo tài khoản riêng qua API và mở context mới từ trạng thái đăng nhập cho từng ca. Các ca giỏ hàng qua API tạo giỏ riêng và dùng Bearer token của tài khoản test.
 
 ### 4.1. Kiểm thử giao diện (UI — `tests/ui/`, `tests/buoi1/test_b1_pom.py`, `tests/buoi4/`)
 
@@ -189,6 +194,7 @@ Tổng cộng **67 test cases** được `pytest` thu thập (trong đó các nh
 | TC-UI-18 | Điều hướng — Tab mới | Mở liên kết GitHub ở chân trang sang tab mới (`test_footer_github_link_opens_repository_in_new_tab`) | 1. Mở trang chủ.<br>2. Bấm liên kết `GitHub` ở footer và bắt sự kiện popup. | - | Mở tab mới có URL khớp `github.com/testsmith-io/practice-software-testing` và tab gốc vẫn hiển thị trang shop. |
 | TC-UI-19 | Điều hướng — Header | Kiểm tra nhãn điều hướng trên thanh Header (`test_b4_e_header_has_contact_and_search`) | 1. Mở trang chủ.<br>2. Kiểm tra text của link Contact và nút Search. | - | Link hiện `"Contact"` và nút hiện `"Search"` *(bắt BUG-002 trên BUGGY)*. |
 | TC-UI-20 | Danh mục — Phân trang | Kiểm tra chuyển sang trang 2 khi có nhiều trang dữ liệu (`test_b4_f_home_lists_products`) | 1. Gọi `GET /products?page=1` kiểm tra `total > per_page`.<br>2. Mở trang chủ, lưu danh sách trang 1.<br>3. Bấm nút sang trang sau (`go_to_next_page`) và kiểm tra sản phẩm đầu tiên đổi khác. | `page=1` | Trang 2 tải danh sách sản phẩm khác trang 1 *(xanh trên cả PROD và BUGGY vì phân trang BUGGY hoạt động bình thường, chỉ khác thuộc tính `data-test`)*. |
+| TC-UI-21 | Liên hệ — Tệp rỗng | Kiểm tra trình duyệt gửi tệp 0 byte (`test_contact_accepts_zero_byte_attachment_with_mocked_api`) | Điền form hợp lệ, đính kèm tệp, bấm Send. Giả lập cả request tạo tin nhắn và tải tệp. | `empty-note.txt` (0 byte) | Request multipart chứa đúng tệp rỗng và giao diện hiện lời cảm ơn. |
 
 ### 4.2. Kiểm thử API (`APIRequestContext` — `tests/buoi2/test_b2_api.py`, `test_b2_github_api.py`, `tests/buoi4/`)
 
@@ -245,6 +251,8 @@ Tổng cộng **67 test cases** được `pytest` thu thập (trong đó các nh
 
 ### 5.2. Bằng chứng CI và Trace Viewer
 
+- **Bản nộp:** [CI của nhánh main](https://github.com/hoanglean/toolshop-practice--HoangLeAn-NguyenQuocDat/actions/workflows/ci.yml?query=branch%3Amain) hiển thị lượt chạy theo từng commit. Xem [hồ sơ kiểm chứng](docs/FINAL_VERIFICATION.md) để đọc kết quả PROD và BUGGY.
+
 - **Lượt CI xanh trên 3 trình duyệt:** [GitHub Actions run 44979742754](https://github.com/hoanglean/toolshop-practice/actions/runs/44979742754) có đủ 3 artifact báo cáo (`report-chromium`, `report-firefox`, `report-webkit`).
 
 ![Ba job CI thành công](docs/evidence/buoi-3-ci-green.png)
@@ -268,6 +276,7 @@ Nhóm có sử dụng công cụ AI hỗ trợ trong một số hạng mục dư
 | `tests/ui/test_regression.py`, `pages/base_page.py`, `pages/home_page.py` | AI Agent | Hỗ trợ viết 4 ca UI mục 3.2 (thanh trượt giá tối đa, lọc danh mục `Pliers`, tải tệp lên ở form Contact, mở tab mới link GitHub footer) cùng các helper tương ứng (`lower_max_price`, `filter_by_category`, `open_footer_github`, `go_to_next_page`) | Bản đầu của test tải tệp gửi form thành công lên site công khai; sau khi rà soát theo quy định đã đổi sang từ chối tệp có nội dung (`File should be empty.`), bổ sung fallback locator phân trang `.pagination-next a` và chạy kiểm chứng trên cả PROD lẫn BUGGY | `dfde505`, nhánh `sprint-5-ui-scenarios` |
 | `.github/workflows/ci.yml`, `conftest.py`, `docs/BUG_REPORT.md`, `tests/buoi4/` | AI Agent | Hỗ trợ rà soát cấu hình CI, cập nhật fixture tương thích môi trường BUGGY (`ROUTE_PREFIX`, `sessionStorage`, `CART_API_AVAILABLE`), bổ sung test thử thách B4.6 và đối chiếu báo cáo lỗi với đáp án lớp | Thành viên đối chiếu trực tiếp với log CI và kết quả chạy PROD/BUGGY, tách phân trang (`BUG-007` cũ) ra khỏi danh sách lỗi thật vì chỉ khác `data-test`, giữ 6 lỗi thật có bằng chứng (`docs/screenshots/BUG-002..006.png`) | `4c71f2f`, `5221c22`, nhánh `sprint-5-ui-scenarios` |
 | `README.md` | AI Agent | Hỗ trợ rà soát đối chiếu yêu cầu đồ án cuối kỳ và chuẩn hóa trình bày Mục 4 (bảng test case tổng hợp, hướng dẫn chạy) & Mục 6 (công bố sử dụng AI) | Thành viên đối chiếu lại từng test case, lệnh chạy (`-n 4`), đường dẫn tệp và lịch sử commit thực tế trong repo | `2b141ab`, nhánh `sprint-5-ui-scenarios` |
+| `conftest.py`, test giỏ hàng, test Contact và hồ sơ nghiệm thu | AI Agent | Hỗ trợ tái sử dụng tài khoản test cho giỏ hàng, giả lập API Contact và kiểm tra request multipart 0 byte | Test gửi form sử dụng phản hồi giả lập cho cả tạo tin nhắn và tải tệp. CI chạy cùng bộ test trên PROD và BUGGY. | Nhánh `final-project-verification` |
 
 ---
 

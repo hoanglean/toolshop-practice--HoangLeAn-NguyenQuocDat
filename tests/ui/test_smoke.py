@@ -23,11 +23,11 @@ def test_search_pliers_shows_only_matching_products(page):
     assert all("pliers" in name.lower() for name in names), names
 
 
-def test_add_three_claw_hammers_updates_cart_badge(page):
+def test_add_three_claw_hammers_updates_cart_badge(logged_in_page):
     """Goal: add the requested quantity to the cart.
     Precondition: a fresh cart and Claw Hammer in the catalogue.
     Expected: adding three hammers shows a success toast and cart badge 3."""
-    product = HomePage(page).open().open_product("Claw Hammer")
+    product = HomePage(logged_in_page).open().open_product("Claw Hammer")
     expect(product.name).to_have_text("Claw Hammer")
     product.add_to_cart(quantity=3)
     expect(product.toast).to_contain_text("Product added to shopping cart")

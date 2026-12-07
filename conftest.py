@@ -152,6 +152,16 @@ def auth_headers(auth_token: str) -> dict:
     return {"Authorization": f"Bearer {auth_token}"}
 
 
+@pytest.fixture
+def new_cart(api, cart_api_available, auth_headers):
+    """Create an isolated cart with the group's test account."""
+    if not cart_api_available:
+        pytest.skip("This Toolshop environment has no /carts API")
+    response = api.post("/carts", headers=auth_headers)
+    assert response.status == 201, response.text()
+    return response.json()["id"]
+
+
 def _install_token(page, base_url: str, storage: str, token: str) -> None:
     url = urlsplit(base_url)
     origin = f"{url.scheme}://{url.netloc}"
